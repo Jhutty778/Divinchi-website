@@ -1,0 +1,1061 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Divinchi Plus - GSE Maintenance Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #0d47a1;
+            --secondary: #34a853;
+            --danger: #ea4335;
+            --warning: #fbbc05;
+            --light: #f8f9fa;
+            --dark: #202124;
+            --gray: #5f6368;
+            --light-gray: #dadce0;
+            --border-radius: 8px;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background: var(--dark);
+            color: white;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+            z-index: 100;
+        }
+
+        .logo {
+            padding: 20px 15px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            margin-left: 10px;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+
+        .nav-links {
+            padding: 15px 0;
+        }
+
+        .nav-links li {
+            list-style: none;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-links li:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-links li.active {
+            background: var(--primary);
+            border-left: 4px solid var(--warning);
+        }
+
+        .nav-links li i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 8px 15px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            width: 300px;
+        }
+
+        .search-bar input {
+            border: none;
+            outline: none;
+            width: 100%;
+            margin-left: 10px;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-header h3 {
+            font-size: 1rem;
+            color: var(--gray);
+        }
+
+        .card-header i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .card-footer {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Table Styles */
+        .table-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        th {
+            background: var(--light);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: rgba(0, 0, 0, 0.02);
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-completed {
+            background: #e6f4ea;
+            color: var(--secondary);
+        }
+
+        .status-pending {
+            background: #fef7e0;
+            color: var(--warning);
+        }
+
+        .status-overdue {
+            background: #fce8e6;
+            color: var(--danger);
+        }
+
+        .status-in-progress {
+            background: #e8f0fe;
+            color: var(--primary);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: #c4c7cc;
+        }
+
+        .btn-success {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #2d924a;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d33426;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        /* Chart Styles */
+        .chart-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+            
+            .nav-links {
+                display: flex;
+                overflow-x: auto;
+            }
+            
+            .nav-links li {
+                white-space: nowrap;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .search-bar {
+                width: 100%;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fas fa-tools"></i>
+                <h1>Divinchi Plus</h1>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-tab="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</li>
+                <li data-tab="pmi"><i class="fas fa-clipboard-check"></i> PMI</li>
+                <li data-tab="workorders"><i class="fas fa-wrench"></i> Work Orders</li>
+                <li data-tab="inventory"><i class="fas fa-boxes"></i> Parts Inventory</li>
+                <li data-tab="purchase-orders"><i class="fas fa-file-invoice-dollar"></i> Purchase Orders</li>
+                <li data-tab="assets"><i class="fas fa-truck-monster"></i> Assets</li>
+                <li data-tab="reports"><i class="fas fa-chart-bar"></i> Reports</li>
+                <li data-tab="settings"><i class="fas fa-cog"></i> Settings</li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h2>GSE Maintenance Dashboard</h2>
+                <div class="user-info">
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search...">
+                    </div>
+                    <div style="margin-left: 20px;">
+                        <img src="https://i.pravatar.cc/40" alt="User">
+                        <span>John Doe (Manager)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <div class="dashboard-cards">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Active Assets</h3>
+                            <i class="fas fa-truck-loading"></i>
+                        </div>
+                        <div class="card-value">142</div>
+                        <div class="card-footer">+5 from last month</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>PMI Due This Week</h3>
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                        <div class="card-value">18</div>
+                        <div class="card-footer">3 overdue</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Open Work Orders</h3>
+                            <i class="fas fa-tools"></i>
+                        </div>
+                        <div class="card-value">24</div>
+                        <div class="card-footer">12 awaiting parts</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Maintenance Cost (MTD)</h3>
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="card-value">$12,450</div>
+                        <div class="card-footer">+$2,150 from last month</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>Maintenance Costs by Station</h3>
+                    <canvas id="costChart" height="100"></canvas>
+                </div>
+
+                <div class="table-container">
+                    <h3>Recent Work Orders</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Work Order #</th>
+                                <th>Asset</th>
+                                <th>Type</th>
+                                <th>Station</th>
+                                <th>Assigned To</th>
+                                <th>Status</th>
+                                <th>Due Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>WO-2023-0456</td>
+                                <td>Electric Belt Loader #12</td>
+                                <td>PMI</td>
+                                <td>YVR</td>
+                                <td>Mike Johnson</td>
+                                <td><span class="status status-in-progress">In Progress</span></td>
+                                <td>Oct 15, 2023</td>
+                            </tr>
+                            <tr>
+                                <td>WO-2023-0455</td>
+                                <td>Gas Bag Tug #07</td>
+                                <td>Corrective</td>
+                                <td>YYZ</td>
+                                <td>Sarah Williams</td>
+                                <td><span class="status status-pending">Pending Approval</span></td>
+                                <td>Oct 12, 2023</td>
+                            </tr>
+                            <tr>
+                                <td>WO-2023-0454</td>
+                                <td>Ground Power Unit #03</td>
+                                <td>PMI</td>
+                                <td>LAX</td>
+                                <td>Robert Chen</td>
+                                <td><span class="status status-completed">Completed</span></td>
+                                <td>Oct 10, 2023</td>
+                            </tr>
+                            <tr>
+                                <td>WO-2023-0453</td>
+                                <td>Deicer #05</td>
+                                <td>Corrective</td>
+                                <td>YEG</td>
+                                <td>James Wilson</td>
+                                <td><span class="status status-overdue">Overdue</span></td>
+                                <td>Oct 5, 2023</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PMI Tab -->
+            <div id="pmi" class="tab-content">
+                <div class="header">
+                    <h2>Preventive Maintenance Inspections</h2>
+                    <button class="btn btn-primary" id="createPMI"><i class="fas fa-plus"></i> Create PMI</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>PMI ID</th>
+                                <th>Asset Type</th>
+                                <th>Frequency</th>
+                                <th>Last Completed</th>
+                                <th>Next Due</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>PMI-EL-001</td>
+                                <td>Electric Belt Loaders</td>
+                                <td>250 Hours</td>
+                                <td>Sep 15, 2023</td>
+                                <td>Nov 15, 2023</td>
+                                <td><span class="status status-completed">Active</span></td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-danger"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>PMI-GP-002</td>
+                                <td>Gas Bag Tugs</td>
+                                <td>200 Hours</td>
+                                <td>Oct 5, 2023</td>
+                                <td>Dec 5, 2023</td>
+                                <td><span class="status status-completed">Active</span></td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-danger"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>PMI-GPU-003</td>
+                                <td>Ground Power Units</td>
+                                <td>Monthly</td>
+                                <td>Oct 1, 2023</td>
+                                <td>Nov 1, 2023</td>
+                                <td><span class="status status-pending">Due Soon</span></td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-danger"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Work Orders Tab -->
+            <div id="workorders" class="tab-content">
+                <div class="header">
+                    <h2>Work Orders</h2>
+                    <button class="btn btn-primary" id="createWorkOrder"><i class="fas fa-plus"></i> Create Work Order</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Work Order #</th>
+                                <th>Asset</th>
+                                <th>Type</th>
+                                <th>Station</th>
+                                <th>Priority</th>
+                                <th>Assigned To</th>
+                                <th>Status</th>
+                                <th>Due Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>WO-2023-0456</td>
+                                <td>Electric Belt Loader #12</td>
+                                <td>PMI</td>
+                                <td>YVR</td>
+                                <td>Medium</td>
+                                <td>Mike Johnson</td>
+                                <td><span class="status status-in-progress">In Progress</span></td>
+                                <td>Oct 15, 2023</td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-success"><i class="fas fa-check"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>WO-2023-0455</td>
+                                <td>Gas Bag Tug #07</td>
+                                <td>Corrective</td>
+                                <td>YYZ</td>
+                                <td>High</td>
+                                <td>Sarah Williams</td>
+                                <td><span class="status status-pending">Pending Approval</span></td>
+                                <td>Oct 12, 2023</td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-success"><i class="fas fa-check"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Parts Inventory Tab -->
+            <div id="inventory" class="tab-content">
+                <div class="header">
+                    <h2>Parts Inventory</h2>
+                    <button class="btn btn-primary" id="addPart"><i class="fas fa-plus"></i> Add Part</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Part #</th>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>Station</th>
+                                <th>Quantity</th>
+                                <th>Min Stock</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>PT-8765</td>
+                                <td>Hydraulic Pump</td>
+                                <td>Hydraulics</td>
+                                <td>YVR</td>
+                                <td>12</td>
+                                <td>5</td>
+                                <td><span class="status status-completed">In Stock</span></td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-danger"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>PT-5432</td>
+                                <td>Starter Motor</td>
+                                <td>Electrical</td>
+                                <td>YYZ</td>
+                                <td>3</td>
+                                <td>5</td>
+                                <td><span class="status status-overdue">Low Stock</span></td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-danger"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Purchase Orders Tab -->
+            <div id="purchase-orders" class="tab-content">
+                <div class="header">
+                    <h2>Purchase Orders</h2>
+                    <button class="btn btn-primary" id="createPO"><i class="fas fa-plus"></i> Create PO</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>PO #</th>
+                                <th>Vendor</th>
+                                <th>Description</th>
+                                <th>Station</th>
+                                <th>Total Amount</th>
+                                <th>Status</th>
+                                <th>Expected Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>PO-2023-1025</td>
+                                <td>GSE Parts Inc.</td>
+                                <td>Hydraulic Components</td>
+                                <td>YVR</td>
+                                <td>$4,250.00</td>
+                                <td><span class="status status-in-progress">Ordered</span></td>
+                                <td>Oct 25, 2023</td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-success"><i class="fas fa-check"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>PO-2023-1024</td>
+                                <td>Aviation Supplies Co.</td>
+                                <td>Electrical Components</td>
+                                <td>YYZ</td>
+                                <td>$3,780.50</td>
+                                <td><span class="status status-completed">Received</span></td>
+                                <td>Oct 18, 2023</td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-success"><i class="fas fa-check"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Assets Tab -->
+            <div id="assets" class="tab-content">
+                <div class="header">
+                    <h2>Assets</h2>
+                    <button class="btn btn-primary" id="addAsset"><i class="fas fa-plus"></i> Add Asset</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Asset ID</th>
+                                <th>Type</th>
+                                <th>Model</th>
+                                <th>Serial #</th>
+                                <th>Station</th>
+                                <th>Status</th>
+                                <th>Last PMI</th>
+                                <th>Next PMI Due</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>AST-EL-012</td>
+                                <td>Electric Belt Loader</td>
+                                <td>TBL-500E</td>
+                                <td>SN-876543</td>
+                                <td>YVR</td>
+                                <td><span class="status status-completed">Active</span></td>
+                                <td>Sep 15, 2023</td>
+                                <td>Nov 15, 2023</td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-danger"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>AST-GBT-007</td>
+                                <td>Gas Bag Tug</td>
+                                <td>BGT-300G</td>
+                                <td>SN-543210</td>
+                                <td>YYZ</td>
+                                <td><span class="status status-inactive">Inactive</span></td>
+                                <td>Aug 20, 2023</td>
+                                <td>Paused</td>
+                                <td>
+                                    <button class="btn btn-secondary"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-danger"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div id="reports" class="tab-content">
+                <div class="header">
+                    <h2>Reports & Analytics</h2>
+                    <button class="btn btn-primary"><i class="fas fa-download"></i> Export Report</button>
+                </div>
+                <div class="chart-container">
+                    <h3>Maintenance Costs by Equipment Type</h3>
+                    <canvas id="equipmentCostChart" height="100"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>PMI Compliance Rate</h3>
+                    <canvas id="complianceChart" height="100"></canvas>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settings" class="tab-content">
+                <div class="header">
+                    <h2>Settings</h2>
+                </div>
+                <div class="card">
+                    <h3>User Management</h3>
+                    <div class="form-group">
+                        <label for="userRole">User Role</label>
+                        <select id="userRole">
+                            <option value="ceo">CEO</option>
+                            <option value="manager">Manager</option>
+                            <option value="supervisor">Supervisor</option>
+                            <option value="mechanic">Mechanic</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="userStations">Assigned Stations</label>
+                        <select id="userStations" multiple>
+                            <option value="YVR">YVR</option>
+                            <option value="YYZ">YYZ</option>
+                            <option value="LAX">LAX</option>
+                            <option value="YEG">YEG</option>
+                            <option value="YQR">YQR</option>
+                            <option value="YYC">YYC</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary">Save Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Work Order Modal -->
+    <div class="modal" id="workOrderModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create Work Order</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form>
+                <div class="form-group">
+                    <label for="asset">Asset</label>
+                    <select id="asset">
+                        <option value="">Select Asset</option>
+                        <option value="AST-EL-012">Electric Belt Loader #12</option>
+                        <option value="AST-GBT-007">Gas Bag Tug #07</option>
+                        <option value="AST-GPU-003">Ground Power Unit #03</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="workType">Work Type</label>
+                    <select id="workType">
+                        <option value="pmi">PMI</option>
+                        <option value="corrective">Corrective Maintenance</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="priority">Priority</label>
+                    <select id="priority">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="assignedTo">Assign To</label>
+                    <select id="assignedTo">
+                        <option value="mike">Mike Johnson</option>
+                        <option value="sarah">Sarah Williams</option>
+                        <option value="robert">Robert Chen</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dueDate">Due Date</label>
+                    <input type="date" id="dueDate">
+                </div>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" placeholder="Describe the work to be done..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Create Work Order</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Tab Navigation
+        document.querySelectorAll('.nav-links li').forEach(item => {
+            item.addEventListener('click', function() {
+                // Remove active class from all tabs and nav items
+                document.querySelectorAll('.nav-links li').forEach(nav => nav.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                
+                // Add active class to clicked nav item and corresponding tab
+                this.classList.add('active');
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Modal Handling
+        const workOrderModal = document.getElementById('workOrderModal');
+        const createWorkOrderBtn = document.getElementById('createWorkOrder');
+        const closeModalBtn = document.querySelector('.close-modal');
+
+        createWorkOrderBtn.addEventListener('click', () => {
+            workOrderModal.style.display = 'flex';
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            workOrderModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === workOrderModal) {
+                workOrderModal.style.display = 'none';
+            }
+        });
+
+        // Charts
+        const costCtx = document.getElementById('costChart').getContext('2d');
+        const costChart = new Chart(costCtx, {
+            type: 'bar',
+            data: {
+                labels: ['YVR', 'YYZ', 'LAX', 'YEG', 'YQR', 'YYC'],
+                datasets: [{
+                    label: 'Maintenance Costs ($)',
+                    data: [12500, 9800, 11200, 7600, 5400, 8900],
+                    backgroundColor: [
+                        'rgba(54, 162, 235, 0.7)',
+                        'rgba(75, 192, 192, 0.7)',
+                        'rgba(255, 159, 64, 0.7)',
+                        'rgba(153, 102, 255, 0.7)',
+                        'rgba(255, 99, 132, 0.7)',
+                        'rgba(201, 203, 207, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgb(54, 162, 235)',
+                        'rgb(75, 192, 192)',
+                        'rgb(255, 159, 64)',
+                        'rgb(153, 102, 255)',
+                        'rgb(255, 99, 132)',
+                        'rgb(201, 203, 207)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Cost ($)'
+                        }
+                    }
+                }
+            }
+        });
+
+        const equipmentCostCtx = document.getElementById('equipmentCostChart').getContext('2d');
+        const equipmentCostChart = new Chart(equipmentCostCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Electric Belt Loaders', 'Gas Bag Tugs', 'Ground Power Units', 'Deicers', 'Other'],
+                datasets: [{
+                    data: [35, 25, 15, 12, 13],
+                    backgroundColor: [
+                        'rgba(54, 162, 235, 0.7)',
+                        'rgba(75, 192, 192, 0.7)',
+                        'rgba(255, 159, 64, 0.7)',
+                        'rgba(153, 102, 255, 0.7)',
+                        'rgba(255, 99, 132, 0.7)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                    }
+                }
+            }
+        });
+
+        const complianceCtx = document.getElementById('complianceChart').getContext('2d');
+        const complianceChart = new Chart(complianceCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+                datasets: [{
+                    label: 'PMI Compliance Rate (%)',
+                    data: [85, 82, 88, 90, 87, 92, 89, 94, 91, 95],
+                    borderColor: 'rgb(75, 192, 192)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        min: 70,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Compliance Rate (%)'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
